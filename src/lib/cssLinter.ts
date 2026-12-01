@@ -129,7 +129,7 @@ export function lintCss(css: string): LintIssue[] {
       // Selector kosong
       if (!selector) {
         issues.push({
-          line: lineAt(clean, match.index),
+          line: lineAt(clean, match.index + match[1].length),
           column: 1,
           rule: "empty-selector",
           severity: "warning",

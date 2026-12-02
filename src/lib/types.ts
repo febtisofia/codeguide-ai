@@ -51,3 +51,11 @@ export interface MaterialActivity {
   total_debugs: number;
   last_active: string | null;
 }
+
+export interface Lesson {
+  intro: string;
+  points: { title: string; text: string }[];
+  example: string;
+  tip: string;
+  videoUrl?: string; // ← tambahkan ini (link video YouTube, opsional)
+}

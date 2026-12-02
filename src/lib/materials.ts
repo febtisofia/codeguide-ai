@@ -19,6 +19,8 @@ export const MATERIALS: Material[] = [
       "Mengenali kesalahan titik dua & titik koma",
     ],
     lesson: {
+      // Tempel link video YouTube tentang Property & Value di sini (kosongkan "" jika belum ada)
+      videoUrl: "https://youtu.be/Rq3nfH934p4?si=cbG0PBn7rUhTl3Ea",
       intro:
         "CSS terdiri dari aturan. Setiap aturan punya selector, lalu di dalam kurung kurawal ada pasangan property dan value yang menjelaskan bagaimana elemen ditampilkan.",
       points: [
@@ -80,6 +82,8 @@ export const MATERIALS: Material[] = [
       "Menghindari selector kosong",
     ],
     lesson: {
+      // Tempel link video YouTube tentang Selector (tag, class, id) di sini (kosongkan "" jika belum ada)
+      videoUrl: "https://youtu.be/MiIo71YFvPg?si=GsZ4U0diOHjM2pWz",
       intro:
         "Selector adalah bagian di depan { } yang menentukan elemen HTML mana yang akan diberi gaya.",
       points: [
@@ -142,8 +146,9 @@ export const MATERIALS: Material[] = [
       "Memakai rel=\"stylesheet\" dan href yang benar",
       "Mengecek kenapa CSS tidak muncul",
     ],
-    // Error: <link> tanpa href
     lesson: {
+      // Tempel link video YouTube tentang menghubungkan HTML & CSS di sini (kosongkan "" jika belum ada)
+      videoUrl: "https://youtu.be/yJOCZ2kSXQ4?si=C6woycjMDHR0mR2q",
       intro:
         "File CSS tidak otomatis terbaca oleh HTML. Kamu harus menautkannya lewat tag <link> di dalam <head>.",
       points: [
@@ -165,6 +170,7 @@ export const MATERIALS: Material[] = [
 </head>`,
       tip: "Kalau CSS tidak berpengaruh sama sekali, cek dulu apakah href ada dan namanya cocok dengan file CSS-nya.",
     },
+    // Error: <link> tanpa href
     starterHtml: `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -199,6 +205,8 @@ p {
       "Menata tampilan kartu biodata",
     ],
     lesson: {
+      // Tempel link video YouTube untuk Latihan Bebas di sini (boleh dikosongkan) (kosongkan "" jika belum ada)
+      videoUrl: "https://youtu.be/ZXpz6G690cg?si=JuVfXLuYAnfRVtwu",
       intro:
         "Di sini kamu bebas bereksperimen. Gabungkan semua yang sudah dipelajari untuk menghias kartu biodata.",
       points: [

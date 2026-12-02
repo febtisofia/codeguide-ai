@@ -12,6 +12,28 @@ const ACCENTS = [
   { bar: "from-violet-500 to-fuchsia-500", chip: "bg-violet-50 ring-violet-100", num: "text-violet-600" },
 ];
 
+// Ubah berbagai bentuk link YouTube menjadi URL embed. null jika bukan YouTube.
+function toYoutubeEmbed(url?: string): string | null {
+  if (!url || !url.trim()) return null;
+  try {
+    const u = new URL(url.trim());
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    let id: string | null = null;
+    if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (u.pathname === "/watch") id = u.searchParams.get("v");
+      else {
+        const m = u.pathname.match(/^\/(embed|shorts|live)\/([^/?]+)/);
+        if (m) id = m[2];
+      }
+    }
+    if (!id || !/^[\w-]{6,20}$/.test(id)) return null;
+    return `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+  } catch {
+    return null;
+  }
+}
+
 export default function MaterialCard({
   material,
   index = 0,
@@ -23,6 +45,7 @@ export default function MaterialCard({
   const [open, setOpen] = useState(false);
   const href = `/student/playground/${material.id}`;
   const { lesson } = material;
+  const videoEmbed = toYoutubeEmbed(lesson.videoUrl);
 
   // Kunci scroll halaman & tutup dengan tombol Esc saat modal terbuka
   useEffect(() => {
@@ -136,6 +159,33 @@ export default function MaterialCard({
               <p className="text-sm leading-relaxed text-gray-700">
                 {lesson.intro}
               </p>
+
+              {videoEmbed && (
+                <div className="mt-4">
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    Video pembelajaran
+                  </p>
+                  <div className="aspect-video w-full overflow-hidden rounded-xl bg-gray-900 shadow-sm ring-1 ring-gray-200">
+                    <iframe
+                      src={videoEmbed}
+                      title={`Video ${material.title}`}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                  <a
+                    href={lesson.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-block text-xs font-medium text-brand-600 hover:underline"
+                  >
+                    Buka di YouTube ↗
+                  </a>
+                </div>
+              )}
 
               <ul className="mt-4 space-y-3">
                 {lesson.points.map((p, i) => (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import TimeAgo from "./TimeAgo";
 import { MATERIALS } from "@/lib/materials";
 import { formatMinutes } from "@/lib/format";
 import type { StudentActivity, MaterialActivity } from "@/lib/types";
@@ -124,8 +123,7 @@ export default function TeacherTable({
               <th className="px-5 py-3 font-semibold">Nama Siswa</th>
               <th className="px-3 py-3 text-center font-semibold">Uji Coba</th>
               <th className="px-3 py-3 font-semibold">Materi Selesai</th>
-              <th className="px-3 py-3 font-semibold">Rata-rata Waktu</th>
-              <th className="px-5 py-3 font-semibold">Terakhir Aktif</th>
+              <th className="px-5 py-3 font-semibold">Rata-rata Waktu</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -160,9 +158,6 @@ export default function TeacherTable({
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-gray-800">
                       {s.full_name || "(tanpa nama)"}
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-400">
-                      Terakhir aktif: <TimeAgo iso={s.last_active} />
                     </p>
                   </div>
                   <Chevron open={isOpen} />
@@ -233,16 +228,13 @@ function RowGroup({
             </span>
           </div>
         </td>
-        <td className="px-3 py-3 text-gray-700">
+        <td className="px-5 py-3 text-gray-700">
           {formatMinutes(student.avg_minutes)}
-        </td>
-        <td className="px-5 py-3">
-          <TimeAgo iso={student.last_active} />
         </td>
       </tr>
       {isOpen && (
         <tr className="bg-gray-50/60">
-          <td colSpan={5} className="px-5 py-3">
+          <td colSpan={4} className="px-5 py-3">
             <Detail details={details} />
           </td>
         </tr>
@@ -279,7 +271,7 @@ function Detail({ details }: { details: MaterialActivity[] }) {
             </div>
 
             {d && (
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-3">
                 <Metric label="Uji coba" value={`${d.total_debugs}×`} />
                 <Metric
                   label="Berhasil di"
@@ -292,10 +284,6 @@ function Detail({ details }: { details: MaterialActivity[] }) {
                 <Metric
                   label="Waktu selesai"
                   value={formatMinutes(d.minutes_to_solve)}
-                />
-                <Metric
-                  label="Terakhir aktif"
-                  value={<TimeAgo iso={d.last_active} />}
                 />
               </dl>
             )}

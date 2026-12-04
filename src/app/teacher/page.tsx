@@ -23,11 +23,6 @@ export default async function TeacherDashboard() {
 
   const totalStudents = students.length;
   const totalAttempts = students.reduce((s, x) => s + (x.total_debugs || 0), 0);
-  const activeToday = students.filter(
-    (x) =>
-      x.last_active &&
-      Date.now() - new Date(x.last_active).getTime() < 24 * 3600 * 1000
-  ).length;
 
   // Tugas selesai = pasangan (siswa, materi) yang sudah bebas error
   const solvedTasks = students.reduce((s, x) => s + (x.solved_count ?? 0), 0);
@@ -87,7 +82,6 @@ export default async function TeacherDashboard() {
         <StatCard
           label="Jumlah Siswa"
           value={String(totalStudents)}
-          hint={`${activeToday} aktif 24 jam terakhir`}
           icon="👥"
           bar="from-blue-500 to-indigo-500"
           chip="bg-blue-50 ring-blue-100"
@@ -167,7 +161,7 @@ function StatCard({
 }: {
   label: string;
   value: string;
-  hint: string;
+  hint?: string;
   icon: string;
   bar: string;
   chip: string;
@@ -191,9 +185,11 @@ function StatCard({
           {value}
         </p>
         <p className="text-xs font-semibold text-gray-700 sm:text-sm">{label}</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-gray-400 sm:text-xs">
-          {hint}
-        </p>
+        {hint && (
+          <p className="mt-0.5 text-[11px] leading-snug text-gray-400 sm:text-xs">
+            {hint}
+          </p>
+        )}
       </div>
     </div>
   );

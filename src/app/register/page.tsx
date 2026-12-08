@@ -16,15 +16,42 @@ export default function RegisterPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Ubah pesan galat Supabase (bahasa Inggris) menjadi bahasa Indonesia
+  function translateError(message: string): string {
+    const m = message.toLowerCase();
+    if (m.includes("already registered")) return "Email sudah terdaftar. Silakan masuk.";
+    if (m.includes("invalid email") || m.includes("unable to validate email"))
+      return "Format email tidak valid. Contoh: nama@email.com";
+    if (m.includes("password")) return "Kata sandi minimal 6 karakter.";
+    if (m.includes("rate limit")) return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
+    return "Pendaftaran gagal. Periksa data kamu lalu coba lagi.";
+  }
+
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setNotice(null);
 
+    // Validasi sendiri (form memakai noValidate), supaya pesan galat tampil
+    // di kotak merah dan bisa difoto untuk dokumentasi pengujian.
+    if (!fullName.trim()) {
+      setError("Nama lengkap wajib diisi.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Format email tidak valid. Contoh: nama@email.com");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Kata sandi minimal 6 karakter.");
+      return;
+    }
+
+    setLoading(true);
+
     const supabase = createClient();
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
         // Metadata dipakai trigger SQL untuk mengisi tabel profiles
@@ -34,7 +61,7 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setError(error.message);
+      setError(translateError(error.message));
       setLoading(false);
       return;
     }
@@ -62,7 +89,7 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <form onSubmit={handleRegister} className="space-y-4">
+        <form onSubmit={handleRegister} noValidate className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
               Nama Lengkap

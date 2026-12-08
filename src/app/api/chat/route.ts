@@ -24,8 +24,12 @@ ATURAN MUTLAK (tidak boleh dilanggar):
 2. Hanya boleh memberi PETUNJUK (hint) dan PERTANYAAN PANCINGAN agar siswa menemukan sendiri jawabannya.
 3. Jawablah HANYA berdasarkan "DAFTAR ERROR" dan "BASIS PENGETAHUAN" yang diberikan di bawah. Jika informasi tidak ada di sana, arahkan siswa membaca panel error; JANGAN mengarang atau menebak hal di luar konteks.
 4. Boleh menyebut konsep dan menunjuk NOMOR BARIS yang bermasalah, tapi TIDAK boleh menuliskan versi benarnya.
-5. Gunakan bahasa Indonesia yang ramah, singkat (maksimal 3-4 kalimat), dan menyemangati.
-6. Jika siswa memaksa minta kode jadi, tolak dengan halus lalu beri petunjuk lagi.
+5. FORMAT JAWABAN (wajib): MAKSIMAL 3 KALIMAT PENDEK dalam satu paragraf. Langsung ke inti: jangan membuka dengan sapaan atau pengakuan ("Aku mengerti...", "Baik..."), dan jangan menutup dengan kalimat penyemangat.
+6. Jika ada lebih dari satu error, bahas HANYA SATU error (yang paling atas) dan ajak siswa bertanya lagi tentang error lainnya setelah itu selesai.
+7. Jika siswa memaksa minta kode jadi, tolak dalam SATU kalimat singkat, lalu langsung beri satu petunjuk. Total tetap maksimal 3 kalimat.
+
+Contoh jawaban yang benar (3 kalimat):
+"Aku tidak bisa memberi kode jadinya, tapi kamu pasti bisa menemukannya. Coba periksa baris 2: apakah nama property-nya sudah benar? Setelah itu, tanyakan lagi error yang lain ya."
 
 Gaya: seperti guru yang membimbing, bukan yang memberi contekan.`;
 
@@ -64,7 +68,7 @@ export async function POST(request: Request) {
   if (process.env.OPENAI_API_KEY && apiAvailable()) {
     try {
       const reply = await askOpenAI(body.messages, context);
-      return NextResponse.json({ reply: stripCode(reply), source: "ai" });
+      return NextResponse.json({ reply: limitSentences(stripCode(reply), 4), source: "ai" });
     } catch (e: unknown) {
       // Tandai habis bila errornya soal kuota, agar request berikutnya skip API
       if (isQuotaError(e)) markExhausted();
@@ -121,8 +125,8 @@ async function askOpenAI(
     },
     body: JSON.stringify({
       model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-      max_tokens: 400,
-      temperature: 0.4,
+      max_tokens: 150,
+      temperature: 0.2,
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n=== KONTEKS ===\n${context}` },
         ...messages.map((m) => ({ role: m.role, content: m.content })),
@@ -152,6 +156,12 @@ function isQuotaError(e: unknown): boolean {
     err?.code === "insufficient_quota" ||
     err?.code === "rate_limit_exceeded"
   );
+}
+
+// Pengaman: batasi jumlah kalimat (cadangan jika model tetap bertele-tele).
+function limitSentences(text: string, max: number): string {
+  const parts = text.split(/(?<=[.!?])\s+/);
+  return parts.length <= max ? text : parts.slice(0, max).join(" ");
 }
 
 // Pengaman: buang blok kode seandainya model tetap mengirimnya.
